@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Comando · O Mateo quer estudar em Portugal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/700.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="remote-page paper">
+<div id="login" class="login card">
+  <div class="wordmark" style="justify-content:center"><span class="wm-flag"></span>Comando</div>
+  <form id="loginForm">
+    <input id="keyIn" type="password" placeholder="Chave do apresentador" autocomplete="current-password">
+    <button type="submit">Entrar</button>
+  </form>
+  <p class="err" id="err"></p>
+</div>
+
+<div id="app" hidden>
+  <div class="rm-top"><span id="pos"></span><span id="online"></span></div>
+  <main class="rm-main">
+    <section class="rm-now">
+      <div class="rm-meta" id="meta"></div>
+      <h2 id="title"></h2>
+      <div id="counts" class="rm-meta"></div>
+    </section>
+    <div class="rm-notes" id="notes"></div>
+    <div class="rm-tools">
+      <button id="tReveal">Mostrar resultado</button>
+      <button id="tOpen">Reabrir votação</button>
+      <button id="tReset">Apagar votos desta pergunta</button>
+      <button id="tResetAll">Recomeçar tudo</button>
+    </div>
+    <ul class="rm-list" id="list"></ul>
+  </main>
+  <div class="rm-bar"><button id="bPrev">◀ Anterior</button><button id="bNext" class="next">Seguinte ▶</button></div>
+</div>
+
+<script src="/assets/talk.js"></script>
+<script src="/assets/net.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  let key = NET.ssGet('mateo.key') || '';
+  let state = null, busy = false, armed = {};
+
+  const TYPE = { title: 'Abertura', say: 'Mateo fala', cast: 'Personagens', scene: 'Cena', vote: 'Votação', compare: 'Antes/depois', lesson: 'Mensagem final', end: 'Fecho' };
+  function label(s) {
+    const p = s.pt || {};
+    return (s.round ? 'R' + s.round + ' · ' : '') + (s.reflect ? 'Reflexão' : TYPE[s.type]) + ' · ' + (p.title || p.bubble || '');
+  }
+
+  function buildList() {
+    $('list').innerHTML = TALK.slides.map((s, i) => '<li><button data-goto="' + i + '"><span class="n">' + (i + 1) + '</span></button></li>').join('');
+    $('list').querySelectorAll('button').forEach((b, i) => { b.appendChild(document.createTextNode(label(TALK.slides[i]))); });
+  }
+
+  function render() {
+    if (!state) return;
+    const s = TALK.slides[state.slide];
+    $('pos').textContent = 'Diapositivo ' + (state.slide + 1) + ' de ' + TALK.slides.length;
+    $('online').textContent = (state.online || 0) + ' ligados';
+    $('meta').textContent = (s.reflect ? 'Reflexão' : TYPE[s.type]) + (s.type === 'vote' ? ' · ' + (state.phase === 'open' ? 'votação aberta' : 'resultado à vista') : '');
+    $('title').textContent = (s.pt.title || s.pt.bubble || '');
+    $('notes').textContent = s.notes || '';
+    if (s.type === 'vote') {
+      const c = (state.counts && state.counts[s.q]) || {};
+      let tot = 0; s.options.forEach(o => tot += Math.max(0, c[o.id] || 0));
+      $('counts').textContent = tot + ' votos · ' + s.options.map(o => o.id.toUpperCase() + ' ' + Math.max(0, c[o.id] || 0) + (s.correct === o.id ? ' ✔' : '')).join(' · ');
+    } else $('counts').textContent = '';
+    $('tReveal').hidden = !(s.type === 'vote' && state.phase === 'open');
+    $('tOpen').hidden = !(s.type === 'vote' && state.phase === 'reveal');
+    $('tReset').hidden = s.type !== 'vote';
+    $('bNext').textContent = (s.type === 'vote' && state.phase === 'open') ? 'Mostrar resultado ▶' : 'Seguinte ▶';
+    $('list').querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === state.slide));
+  }
+
+  async function tick() {
+    try { state = await NET.state(true); render(); } catch (e) { $('pos').textContent = 'Sem ligação…'; }
+    setTimeout(tick, 1500);
+  }
+
+  async function act(action, extra) {
+    if (busy) return; busy = true;
+    try {
+      await NET.control(key, action, extra);
+      state = await NET.state(true); render();
+      if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) { } }
+    } catch (e) {
+      if (e.status === 401) { NET.ssSet('mateo.key', ''); location.reload(); }
+    } finally { busy = false; }
+  }
+  // confirmação com segundo toque (sem janelas de diálogo)
+  function confirmTap(btn, action, txt) {
+    const now = Date.now();
+    if (armed[action] && now - armed[action] < 2500) { armed[action] = 0; btn.textContent = txt; act(action); }
+    else { armed[action] = now; const old = txt; btn.textContent = 'Toca outra vez para confirmar'; setTimeout(() => { btn.textContent = old; }, 2500); }
+  }
+
+  async function start() {
+    $('login').hidden = true; $('app').hidden = false;
+    buildList(); tick();
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const k = $('keyIn').value.trim();
+    try { await NET.control(k, 'check'); key = k; NET.ssSet('mateo.key', k); start(); }
+    catch (err) { $('err').textContent = err.status === 401 ? 'Chave errada.' : 'Sem ligação ao servidor.'; }
+  });
+  $('bPrev').onclick = () => act('prev');
+  $('bNext').onclick = () => act('next');
+  $('tReveal').onclick = () => act('reveal');
+  $('tOpen').onclick = () => act('open');
+  $('tReset').onclick = function () { confirmTap(this, 'reset', 'Apagar votos desta pergunta'); };
+  $('tResetAll').onclick = function () { confirmTap(this, 'resetAll', 'Recomeçar tudo'); };
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (b) act('goto', { slide: +b.dataset.goto }); });
+
+  if (key) NET.control(key, 'check').then(start).catch(() => { key = ''; });
+})();
+</script>
+</body>
+</html>

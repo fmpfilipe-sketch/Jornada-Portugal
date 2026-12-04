@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palco · O Mateo quer estudar em Portugal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/400.css">
+<link rel="stylesheet" href="/assets/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body class="stage-page">
+<div class="stage-wrap"><div class="stage paper" id="stage"></div></div>
+<div class="stage-hud" id="hud">
+  <span class="info" id="info"></span>
+  <button id="bPrev" title="Anterior (←)">◀</button>
+  <button id="bNext" title="Seguinte (→ ou espaço)">▶</button>
+  <button id="bFull" title="Ecrã inteiro (F)">⛶</button>
+  <button id="bKey">Apresentador</button>
+</div>
+<div class="warn" id="warn" hidden></div>
+
+<script src="/assets/talk.js"></script>
+<script src="/assets/chars.js"></script>
+<script src="/assets/render.js"></script>
+<script src="/assets/net.js"></script>
+<script>
+(function () {
+  const stageEl = document.getElementById('stage');
+  const info = document.getElementById('info');
+  const warn = document.getElementById('warn');
+  const params = new URLSearchParams(location.search);
+  if (params.get('key')) { NET.ssSet('mateo.key', params.get('key')); history.replaceState(null, '', location.pathname); }
+  let key = NET.ssGet('mateo.key') || '';
+  let state = null, structSig = '', countSig = '', busy = false, lastResetPress = 0;
+
+  // QR para o público
+  const joinUrl = location.origin + '/';
+  const joinShort = location.host;
+  let qrSvg = '';
+  function makeQr() {
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make();
+      qrSvg = '<div class="qr">' + qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) + '</div>';
+    } catch (e) { qrSvg = '<div class="qr-url">' + RENDER.esc(joinUrl) + '</div>'; }
+  }
+  makeQr();
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stageEl.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  function showWarn(msg) { warn.textContent = msg; warn.hidden = !msg; }
+
+  function patchCounts(slide) {
+    if (slide.type !== 'vote') return false;
+    const t = RENDER.tally(state.counts, slide.q, slide.options);
+    stageEl.querySelectorAll('.opt[data-opt]').forEach(el => {
+      const id = el.dataset.opt;
+      el.querySelector('.opt-bar').style.width = t.pct(id) + '%';
+      el.querySelector('.opt-num b').textContent = t.pct(id) + '%';
+      el.querySelector('.opt-num small').textContent = t.n(id);
+    });
+    const tot = stageEl.querySelector('[data-total]');
+    if (tot) tot.textContent = t.total;
+    return true;
+  }
+
+  function render() {
+    if (!state) return;
+    const slide = TALK.slides[state.slide];
+    if (!slide) return;
+    const ss = [state.slide, state.phase, state.rev].join('|');
+    const cs = JSON.stringify(state.counts || {});
+    if (ss !== structSig) {
+      structSig = ss; countSig = cs;
+      // desenha com barras a zero e depois anima até ao valor real
+      const zero = {}; Object.keys(state.counts || {}).forEach(q => zero[q] = {});
+      stageEl.innerHTML = RENDER.stage(slide, state, slide.type === 'vote' ? zero : state.counts, { qr: qrSvg, joinShort });
+      if (slide.type === 'vote') requestAnimationFrame(() => requestAnimationFrame(() => patchCounts(slide)));
+    } else if (cs !== countSig) {
+      countSig = cs;
+      if (!patchCounts(slide)) stageEl.innerHTML = RENDER.stage(slide, state, state.counts, { qr: qrSvg, joinShort });
+    }
+    info.textContent = (state.slide + 1) + '/' + TALK.slides.length + ' · ' + (state.online || 0) + ' ligados' + (key ? ' · apresentador' : '');
+    if (state.backend === 'memory' && location.hostname.endsWith('vercel.app')) showWarn('Falta ligar a base de dados Upstash Redis ao projeto no Vercel. Sem ela os votos não são partilhados.');
+  }
+
+  async function tick() {
+    try { state = await NET.state(true); render(); }
+    catch (e) { info.textContent = 'Sem ligação ao servidor…'; }
+    setTimeout(tick, 1000);
+  }
+
+  async function act(action, extra) {
+    if (!key) { askKey(); return; }
+    if (busy) return; busy = true;
+    try {
+      const before = state ? state.slide : -1;
+      const r = await NET.control(key, action, extra);
+      state = Object.assign({}, state, r.state);
+      if (r.state.slide !== before) state.counts = {};
+      try { state = await NET.state(true); } catch (e) { }
+      render();
+    } catch (e) {
+      if (e.status === 401) { key = ''; NET.ssSet('mateo.key', ''); showWarn('Chave do apresentador errada.'); setTimeout(() => showWarn(''), 3000); }
+    } finally { busy = false; }
+  }
+
+  function askKey() {
+    const k = window.prompt('Chave do apresentador:');
+    if (!k) return;
+    NET.control(k, 'check').then(() => { key = k; NET.ssSet('mateo.key', k); render(); })
+      .catch(() => { showWarn('Chave errada.'); setTimeout(() => showWarn(''), 3000); });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); act('next'); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); act('prev'); }
+    else if (k === 'f' || k === 'F') toggleFull();
+    else if (k === 'r' || k === 'R') {
+      const now = Date.now();
+      if (now - lastResetPress < 1500) { act('reset'); showWarn(''); lastResetPress = 0; }
+      else { lastResetPress = now; showWarn('Carrega outra vez em R para apagar os votos desta pergunta.'); setTimeout(() => showWarn(''), 1500); }
+    }
+    else if (k === 'Home') act('goto', { slide: 0 });
+  });
+  function toggleFull() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { });
+    else document.exitFullscreen();
+  }
+  document.getElementById('bPrev').onclick = () => act('prev');
+  document.getElementById('bNext').onclick = () => act('next');
+  document.getElementById('bFull').onclick = toggleFull;
+  document.getElementById('bKey').onclick = askKey;
+
+  tick();
+})();
+</script>
+</body>
+</html>

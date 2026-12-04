@@ -1,0 +1,12 @@
+{
+  "name": "mateo-estudar-portugal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apresentação interativa: O Mateo quer estudar em Portugal (Estudar Portugal)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

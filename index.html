@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4ecd8">
+<title>Mateo quiere estudiar en Portugal · Estudar Portugal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/figtree@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/400.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="phone-page paper">
+<header class="ph-top">
+  <div class="wordmark"><span class="wm-flag"></span>Estudar Portugal</div>
+  <div style="display:flex;align-items:center">
+    <span class="ph-online" id="online"></span>
+    <div class="langs" role="group" aria-label="Idioma">
+      <button data-lang="es">ES</button><button data-lang="pt">PT</button>
+    </div>
+  </div>
+</header>
+<main class="ph-main" id="main" aria-live="polite"></main>
+<div class="ph-status" id="status"></div>
+
+<script src="/assets/talk.js"></script>
+<script src="/assets/chars.js"></script>
+<script src="/assets/render.js"></script>
+<script src="/assets/net.js"></script>
+<script>
+(function () {
+  const main = document.getElementById('main');
+  const statusEl = document.getElementById('status');
+  const onlineEl = document.getElementById('online');
+  let lang = NET.lsGet('mateo.lang') || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'es');
+  let state = null, sig = '', fails = 0, timer = null;
+
+  function myVote(q) { return q ? NET.lsGet('mateo.v.' + q) : null; }
+  function setLangButtons() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  }
+  function status(msg) {
+    statusEl.textContent = msg || '';
+    statusEl.classList.toggle('show', !!msg);
+  }
+
+  function render(force) {
+    if (!state) return;
+    const slide = TALK.slides[state.slide];
+    if (!slide) return;
+    const counted = slide.type === 'compare' || (slide.type === 'vote' && state.phase !== 'open');
+    const mv = myVote(slide.q);
+    const s = [state.slide, state.phase, state.rev, lang, mv, counted ? JSON.stringify(state.counts) : ''].join('|');
+    if (s === sig && !force) return;
+    const structural = sig.split('|').slice(0, 4).join('|') !== s.split('|').slice(0, 4).join('|');
+    sig = s;
+    main.innerHTML = RENDER.phone(slide, state, state.counts, lang, mv);
+    if (structural) { main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in'); window.scrollTo(0, 0); }
+    onlineEl.textContent = state.online ? state.online + ' 👥' : '';
+  }
+
+  async function tick() {
+    try {
+      state = await NET.state(false);
+      fails = 0; status('');
+      render();
+    } catch (e) {
+      fails++;
+      if (fails > 2) status(lang === 'pt' ? 'Sem ligação. A tentar de novo…' : 'Sin conexión. Reintentando…');
+    }
+    timer = setTimeout(tick, fails > 2 ? 4000 : 2000);
+  }
+
+  main.addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('[data-vote]');
+    if (!btn || !state) return;
+    const slide = TALK.slides[state.slide];
+    if (!slide || slide.type !== 'vote' || state.phase !== 'open') return;
+    const o = btn.dataset.vote, prev = myVote(slide.q);
+    NET.lsSet('mateo.v.' + slide.q, o);
+    render(true);
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) { } }
+    try {
+      await NET.vote(slide.q, o);
+    } catch (e) {
+      if (prev) NET.lsSet('mateo.v.' + slide.q, prev); else try { localStorage.removeItem('mateo.v.' + slide.q); } catch (x) { }
+      status(e.message === 'closed' ? (lang === 'pt' ? 'A votação já fechou.' : 'La votación ya cerró.') : (lang === 'pt' ? 'O voto não foi enviado. Tenta outra vez.' : 'El voto no se envió. Inténtalo otra vez.'));
+      setTimeout(() => status(''), 3000);
+      render(true);
+    }
+  });
+
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang; NET.lsSet('mateo.lang', lang); setLangButtons(); render(true);
+  }));
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { clearTimeout(timer); tick(); NET.ping().catch(() => { }); }
+  });
+
+  setLangButtons();
+  main.innerHTML = '<div class="ph-card"><p>' + (lang === 'pt' ? 'A ligar…' : 'Conectando…') + '</p></div>';
+  NET.ping().catch(() => { });
+  setInterval(() => { if (!document.hidden) NET.ping().catch(() => { }); }, 15000);
+  tick();
+})();
+</script>
+</body>
+</html>

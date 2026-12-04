@@ -1,0 +1,176 @@
+/* Desenho dos diapositivos: palco (1600x900) e telemóvel. */
+(function (root) {
+  const C = root.CHARS;
+
+  const WHO = {
+    agencia: { name: 'Don Garantizado', role: { pt: 'Agência no Equador', es: 'Agencia en Ecuador' }, tag: { pt: 'Conselho da agência', es: 'Consejo de la agencia' }, draw: () => C.agencia() },
+    ia: { name: 'ChatBot', role: { pt: 'Inteligência artificial', es: 'Inteligencia artificial' }, tag: { pt: 'Resposta da IA', es: 'Respuesta de la IA' }, draw: () => C.ia() },
+    ep: { name: 'Inês', role: { pt: 'Estudar Portugal · Leiria', es: 'Estudar Portugal · Leiria' }, tag: { pt: 'Estudar Portugal', es: 'Estudar Portugal' }, draw: (m) => C.ep(m) }
+  };
+  const UI = {
+    pt: { reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votação aberta', closed: 'Resultados', right: 'Resposta certa', phoneVote: 'Vota no telemóvel', join: 'Participa em', waiting: 'A apresentação vai começar. Deixa esta página aberta.', yourVote: 'O teu voto ficou registado. Podes mudar até a votação fechar.', tapVote: 'Toca numa opção para votar', resultsSoon: 'Olha para o ecrã: os resultados estão a aparecer.', youChose: 'Escolheste', saidBy: 'Disse' },
+    es: { reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votación abierta', closed: 'Resultados', right: 'Respuesta correcta', phoneVote: 'Vota en tu celular', join: 'Participa en', waiting: 'La presentación va a empezar. Deja esta página abierta.', yourVote: 'Tu voto quedó registrado. Puedes cambiarlo hasta que se cierre la votación.', tapVote: 'Toca una opción para votar', resultsSoon: 'Mira la pantalla: los resultados están apareciendo.', youChose: 'Elegiste', saidBy: 'Lo dijo' }
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function tally(counts, q, options) {
+    const c = (counts && counts[q]) || {};
+    let total = 0;
+    options.forEach(o => { total += Math.max(0, c[o.id] || 0); });
+    return { c, total, pct: id => total ? Math.round(100 * Math.max(0, c[id] || 0) / total) : 0, n: id => Math.max(0, c[id] || 0) };
+  }
+
+  function caption(slide) {
+    const e = slide.es || {};
+    if (slide.type === 'say' || slide.type === 'scene' || slide.type === 'cast') return e.text;
+    if (slide.type === 'compare') return e.title;
+    if (slide.type === 'lesson') return e.title;
+    return e.title;
+  }
+
+  function optionRows(slide, st, counts, lang, mode, myVote) {
+    const t = tally(counts, slide.q, slide.options);
+    const reveal = st.phase === 'reveal';
+    const quiz = slide.kind === 'quiz';
+    return slide.options.map(o => {
+      const isRight = quiz && reveal && o.id === slide.correct;
+      const dim = quiz && reveal && !isRight;
+      const from = (reveal && o.from && WHO[o.from]) ? '<span class="from from-' + o.from + '">' + esc(WHO[o.from].tag[lang]) + '</span>' : '';
+      const mine = myVote === o.id ? ' mine' : '';
+      return '<div class="opt' + (isRight ? ' right' : '') + (dim ? ' dim' : '') + mine + '" data-opt="' + o.id + '">' +
+        '<div class="opt-bar" style="width:' + t.pct(o.id) + '%"></div>' +
+        '<span class="opt-letter">' + o.id.toUpperCase() + '</span>' +
+        '<span class="opt-text">' + esc(o[lang]) + from + '</span>' +
+        '<span class="opt-num"><b>' + t.pct(o.id) + '%</b><small>' + t.n(o.id) + '</small></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------- PALCO ---------- */
+  function stage(slide, st, counts, ctx) {
+    const L = 'pt', p = slide.pt || {};
+    let h = '';
+    switch (slide.type) {
+      case 'title':
+        h = '<div class="s-title">' +
+          '<div class="card title-card"><div class="kicker">' + esc(p.kicker) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div>' +
+          '<div class="title-right"><div class="figure tall">' + C.mateo('happy') + '</div>' +
+          '<div class="qr-big card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div></div></div>';
+        break;
+      case 'say':
+        h = '<div class="s-say"><div class="figure tall">' + C[slide.who](slide.mood) + '</div>' +
+          '<div class="bubble big"><div class="bubble-head">' + esc(p.bubble) + '</div><p>' + esc(p.text) + '</p></div></div>';
+        break;
+      case 'cast':
+        h = '<div class="s-cast"><h2 class="hd">' + esc(p.title) + '</h2><div class="cast-row">' +
+          ['agencia', 'ia', 'ep'].map(k => '<div class="cast-col c-' + k + '"><div class="bubble small b-' + k + '">' + esc(slide.lines[k].pt) + '</div>' +
+            '<div class="figure mid">' + WHO[k].draw() + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role.pt) + '</span></div></div>').join('') +
+          '</div></div>';
+        break;
+      case 'scene':
+        h = '<div class="s-scene"><div class="scene-head"><span class="round">' + UI.pt.round + ' ' + slide.round + '</span><h2>' + esc(p.title) + '</h2></div>' +
+          '<p class="scene-text">' + esc(p.text) + '</p><div class="scene-row">' +
+          '<div class="scene-mateo"><div class="figure mid">' + C.mateo(slide.mood || 'doubt') + '</div><div class="nameplate n-mateo"><b>Mateo</b><span>Cuenca, Equador</span></div></div>' +
+          ['agencia', 'ia'].map(k => '<div class="scene-col c-' + k + '"><div class="bubble small b-' + k + '">' + esc(slide.lines[k].pt) + '</div><div class="figure short">' + WHO[k].draw() + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role.pt) + '</span></div></div>').join('') +
+          '</div></div>';
+        break;
+      case 'vote': {
+        const t = tally(counts, slide.q, slide.options);
+        const reveal = st.phase === 'reveal';
+        const badge = reveal ? UI.pt.closed : UI.pt.open;
+        let right;
+        if (reveal && p.ines) {
+          right = '<div class="vote-side"><div class="bubble small b-ep">' + esc(p.ines) + '</div><div class="figure mid">' + C.ep('happy') + '</div><div class="nameplate n-ep"><b>Inês</b><span>Estudar Portugal · Leiria</span></div></div>';
+        } else if (reveal) {
+          right = '<div class="vote-side"><div class="figure mid">' + C.mateo('happy') + '</div></div>';
+        } else {
+          right = '<div class="vote-side"><div class="qr-mid card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div><div class="figure short">' + C.mateo('doubt') + '</div></div>';
+        }
+        h = '<div class="s-vote' + (reveal ? ' is-reveal' : ' is-open') + '"><div class="vote-main">' +
+          '<div class="vote-head"><span class="badge' + (reveal ? '' : ' live') + '">' + badge + '</span>' +
+          (slide.round ? '<span class="round">' + UI.pt.round + ' ' + slide.round + '</span>' : '') +
+          (slide.reflect ? '<span class="round reflect">' + UI.pt.reflect + '</span>' : '') +
+          '<span class="count"><b data-total>' + t.total + '</b> ' + (t.total === 1 ? UI.pt.vote1 : UI.pt.votes) + '</span></div>' +
+          '<h2>' + esc(p.title) + '</h2><div class="opts">' + optionRows(slide, st, counts, 'pt', 'stage') + '</div>' +
+          (reveal ? '<div class="explain">' + esc(p.explain) + '</div>' : '') +
+          '</div>' + right + '</div>';
+        break;
+      }
+      case 'compare':
+        h = '<div class="s-compare"><h2 class="hd">' + esc(p.title) + '</h2><div class="cmp-row">' + compareCols(slide, counts, 'pt') + '</div></div>';
+        break;
+      case 'lesson':
+        h = '<div class="s-lesson"><div class="figure mid">' + C.mateo('happy') + '</div><div class="lesson-box card"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div><div class="figure mid">' + C.ep('happy') + '</div></div>';
+        break;
+      case 'end':
+        h = '<div class="s-end"><div class="card end-card"><div class="wordmark"><span class="wm-flag"></span>Estudar<br>Portugal</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p class="link">' + esc(p.link) + '</p></div>' +
+          '<div class="figure tall">' + C.mateo('happy') + '</div><div class="figure tall">' + C.ep('happy') + '</div></div>';
+        break;
+    }
+    const cap = caption(slide);
+    return '<div class="stage-inner">' + h + '</div>' + (cap ? '<div class="subtitle"><span class="flag-es">ES</span>' + esc(cap) + '</div>' : '');
+  }
+
+  function compareCols(slide, counts, lang) {
+    const base = TALK.slides.find(s => s.q === slide.compare[0]);
+    const labels = [slide[lang].a, slide[lang].b];
+    return slide.compare.map((q, i) => {
+      const t = tally(counts, q, base.options);
+      return '<div class="cmp-col"><h3>' + esc(labels[i]) + ' <small>' + t.total + ' ' + UI[lang].votes + '</small></h3>' +
+        base.options.map(o => '<div class="opt"><div class="opt-bar" style="width:' + t.pct(o.id) + '%"></div><span class="opt-letter">' + o.id.toUpperCase() + '</span><span class="opt-text">' + esc(o[lang]) + '</span><span class="opt-num"><b>' + t.pct(o.id) + '%</b></span></div>').join('') +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------- TELEMÓVEL ---------- */
+  function phone(slide, st, counts, lang, myVote) {
+    const p = slide[lang] || {}, u = UI[lang];
+    switch (slide.type) {
+      case 'title':
+        return '<div class="ph-card"><div class="kicker">' + esc(p.kicker) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><div class="ph-fig">' + C.mateo('happy') + '</div><p class="hint">' + esc(u.waiting) + '</p></div>';
+      case 'say':
+        return '<div class="ph-say"><div class="ph-fig">' + C[slide.who](slide.mood) + '</div><div class="bubble"><div class="bubble-head">' + esc(p.bubble) + '</div><p>' + esc(p.text) + '</p></div></div>';
+      case 'cast':
+        return '<h2 class="ph-h">' + esc(p.title) + '</h2>' + ['agencia', 'ia', 'ep'].map(k => personCard(k, slide.lines[k][lang], lang)).join('');
+      case 'scene':
+        return '<div class="ph-round">' + u.round + ' ' + slide.round + '</div><h2 class="ph-h">' + esc(p.title) + '</h2><p class="ph-text">' + esc(p.text) + '</p>' +
+          ['agencia', 'ia'].map(k => personCard(k, slide.lines[k][lang], lang)).join('');
+      case 'vote': {
+        const reveal = st.phase === 'reveal', open = st.phase === 'open';
+        const t = tally(counts, slide.q, slide.options);
+        let h = (slide.round ? '<div class="ph-round">' + u.round + ' ' + slide.round + '</div>' : '') +
+          (slide.reflect ? '<div class="ph-round reflect">' + u.reflect + '</div>' : '') +
+          '<h2 class="ph-h">' + esc(p.title) + '</h2>';
+        if (open) {
+          h += '<p class="hint">' + esc(myVote ? u.yourVote : u.tapVote) + '</p><div class="ph-opts">' +
+            slide.options.map(o => '<button class="ph-opt' + (myVote === o.id ? ' mine' : '') + '" data-vote="' + o.id + '"><span class="opt-letter">' + o.id.toUpperCase() + '</span><span>' + esc(o[lang]) + '</span></button>').join('') + '</div>';
+        } else {
+          h += '<div class="opts ph-results">' + optionRows(slide, st, counts, lang, 'phone', myVote) + '</div>' +
+            '<p class="ph-total">' + t.total + ' ' + u.votes + '</p>';
+          if (reveal) {
+            if (slide.kind === 'quiz') {
+              const ok = myVote && myVote === slide.correct;
+              h += (myVote ? '<p class="ph-verdict ' + (ok ? 'ok' : 'ko') + '">' + (ok ? '✔ ' : '✘ ') + esc(u.youChose) + ' ' + myVote.toUpperCase() + '</p>' : '') +
+                personCard('ep', p.ines, lang) + '<div class="ph-explain">' + esc(p.explain) + '</div>';
+            } else h += (p.ines ? personCard('ep', p.ines, lang) : '') + '<div class="ph-explain">' + esc(p.explain) + '</div>';
+          } else h += '<p class="hint">' + esc(u.resultsSoon) + '</p>';
+        }
+        return h;
+      }
+      case 'compare':
+        return '<h2 class="ph-h">' + esc(p.title) + '</h2><div class="ph-cmp">' + compareCols(slide, counts, lang) + '</div>';
+      case 'lesson':
+        return '<div class="ph-card lesson"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div>';
+      case 'end':
+        return '<div class="ph-card"><div class="wordmark"><span class="wm-flag"></span>Estudar Portugal</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p><a href="https://estudarportugal.com" target="_blank" rel="noopener">' + esc(p.link) + '</a></p><div class="ph-fig">' + C.ep('happy') + '</div></div>';
+    }
+    return '';
+  }
+
+  function personCard(k, line, lang) {
+    return '<div class="ph-person c-' + k + '"><div class="ph-mini">' + WHO[k].draw() + '</div><div><div class="ph-name"><b>' + esc(WHO[k].name) + '</b> · ' + esc(WHO[k].role[lang]) + '</div><div class="bubble small b-' + k + '">' + esc(line) + '</div></div></div>';
+  }
+
+  root.RENDER = { stage, phone, tally, esc, UI, WHO };
+})(window);
