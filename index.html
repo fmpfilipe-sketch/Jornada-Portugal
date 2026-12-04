@@ -35,7 +35,7 @@
   const main = document.getElementById('main');
   const statusEl = document.getElementById('status');
   const onlineEl = document.getElementById('online');
-  let lang = NET.lsGet('mateo.lang') || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'es');
+  let lang = NET.lsGet('mateo.lang') || 'es';
   let state = null, sig = '', fails = 0, timer = null;
 
   function myVote(q) { return q ? NET.lsGet('mateo.v.' + q) : null; }

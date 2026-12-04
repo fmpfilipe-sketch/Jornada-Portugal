@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Palco · O Mateo quer estudar em Portugal</title>
+<title>Escenario · Mateo quiere estudiar en Portugal</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bowlby-one@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5/700.css">
@@ -18,9 +18,9 @@
 <div class="stage-hud" id="hud">
   <span class="info" id="info"></span>
   <button id="bPrev" title="Anterior (←)">◀</button>
-  <button id="bNext" title="Seguinte (→ ou espaço)">▶</button>
-  <button id="bFull" title="Ecrã inteiro (F)">⛶</button>
-  <button id="bKey">Apresentador</button>
+  <button id="bNext" title="Siguiente (→ o espacio)">▶</button>
+  <button id="bFull" title="Pantalla completa (F)">⛶</button>
+  <button id="bKey">Presentador</button>
 </div>
 <div class="warn" id="warn" hidden></div>
 
@@ -35,6 +35,11 @@
   const warn = document.getElementById('warn');
   const params = new URLSearchParams(location.search);
   if (params.get('key')) { NET.ssSet('mateo.key', params.get('key')); history.replaceState(null, '', location.pathname); }
+  const LANG = params.get('lang') === 'pt' ? 'pt' : 'es';
+  if (LANG === 'pt') { document.documentElement.lang = 'pt-PT'; document.getElementById('bKey').textContent = 'Apresentador'; }
+  const TX = LANG === 'pt'
+    ? { on: ' ligados', pres: ' · apresentador', off: 'Sem ligação ao servidor…', db: 'Falta ligar a base de dados Upstash Redis ao projeto no Vercel. Sem ela os votos não são partilhados.', badKey: 'Chave do apresentador errada.', ask: 'Chave do apresentador:', wrong: 'Chave errada.', resetQ: 'Carrega outra vez em R para apagar os votos desta pergunta.' }
+    : { on: ' conectados', pres: ' · presentador', off: 'Sin conexión con el servidor…', db: 'Falta conectar la base de datos Upstash Redis al proyecto en Vercel. Sin ella los votos no se comparten.', badKey: 'Clave del presentador incorrecta.', ask: 'Clave del presentador:', wrong: 'Clave incorrecta.', resetQ: 'Presiona R otra vez para borrar los votos de esta pregunta.' };
   let key = NET.ssGet('mateo.key') || '';
   let state = null, structSig = '', countSig = '', busy = false, lastResetPress = 0;
 
@@ -82,19 +87,19 @@
       structSig = ss; countSig = cs;
       // desenha com barras a zero e depois anima até ao valor real
       const zero = {}; Object.keys(state.counts || {}).forEach(q => zero[q] = {});
-      stageEl.innerHTML = RENDER.stage(slide, state, slide.type === 'vote' ? zero : state.counts, { qr: qrSvg, joinShort });
+      stageEl.innerHTML = RENDER.stage(slide, state, slide.type === 'vote' ? zero : state.counts, { qr: qrSvg, joinShort, lang: LANG });
       if (slide.type === 'vote') requestAnimationFrame(() => requestAnimationFrame(() => patchCounts(slide)));
     } else if (cs !== countSig) {
       countSig = cs;
-      if (!patchCounts(slide)) stageEl.innerHTML = RENDER.stage(slide, state, state.counts, { qr: qrSvg, joinShort });
+      if (!patchCounts(slide)) stageEl.innerHTML = RENDER.stage(slide, state, state.counts, { qr: qrSvg, joinShort, lang: LANG });
     }
-    info.textContent = (state.slide + 1) + '/' + TALK.slides.length + ' · ' + (state.online || 0) + ' ligados' + (key ? ' · apresentador' : '');
-    if (state.backend === 'memory' && location.hostname.endsWith('vercel.app')) showWarn('Falta ligar a base de dados Upstash Redis ao projeto no Vercel. Sem ela os votos não são partilhados.');
+    info.textContent = (state.slide + 1) + '/' + TALK.slides.length + ' · ' + (state.online || 0) + TX.on + (key ? TX.pres : '');
+    if (state.backend === 'memory' && location.hostname.endsWith('vercel.app')) showWarn(TX.db);
   }
 
   async function tick() {
     try { state = await NET.state(true); render(); }
-    catch (e) { info.textContent = 'Sem ligação ao servidor…'; }
+    catch (e) { info.textContent = TX.off; }
     setTimeout(tick, 1000);
   }
 
@@ -109,15 +114,15 @@
       try { state = await NET.state(true); } catch (e) { }
       render();
     } catch (e) {
-      if (e.status === 401) { key = ''; NET.ssSet('mateo.key', ''); showWarn('Chave do apresentador errada.'); setTimeout(() => showWarn(''), 3000); }
+      if (e.status === 401) { key = ''; NET.ssSet('mateo.key', ''); showWarn(TX.badKey); setTimeout(() => showWarn(''), 3000); }
     } finally { busy = false; }
   }
 
   function askKey() {
-    const k = window.prompt('Chave do apresentador:');
+    const k = window.prompt(TX.ask);
     if (!k) return;
     NET.control(k, 'check').then(() => { key = k; NET.ssSet('mateo.key', k); render(); })
-      .catch(() => { showWarn('Chave errada.'); setTimeout(() => showWarn(''), 3000); });
+      .catch(() => { showWarn(TX.wrong); setTimeout(() => showWarn(''), 3000); });
   }
 
   document.addEventListener('keydown', (e) => {
@@ -129,7 +134,7 @@
     else if (k === 'r' || k === 'R') {
       const now = Date.now();
       if (now - lastResetPress < 1500) { act('reset'); showWarn(''); lastResetPress = 0; }
-      else { lastResetPress = now; showWarn('Carrega outra vez em R para apagar os votos desta pergunta.'); setTimeout(() => showWarn(''), 1500); }
+      else { lastResetPress = now; showWarn(TX.resetQ); setTimeout(() => showWarn(''), 1500); }
     }
     else if (k === 'Home') act('goto', { slide: 0 });
   });
