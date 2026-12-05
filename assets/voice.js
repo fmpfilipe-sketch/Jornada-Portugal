@@ -16,8 +16,8 @@
     ines: { label: 'Inês (27 años)', gender: 'f', pitch: 1.1, rate: 1.0 }
   };
 
-  const MALE = /jorge|ra[uú]l|pablo|[aá]lvaro|tom[aá]s|gonzalo|alonso|gerardo|juan|diego|carlos|enrique|andr[eé]s|jos[eé]|mart[ií]n|federico|emilio|lorenzo|rodrigo|\bmale\b|hombre|masculin/i;
-  const FEMALE = /dalia|sabina|helena|laura|elvira|elena|salom[eé]|paloma|paulina|m[oó]nica|marisol|sof[ií]a|luc[ií]a|camila|valentina|isabela|ximena|renata|catalina|\bfemale\b|mujer|femenin|google espa/i;
+  const MALE = /eddy|reed|rocko|grandpa|jorge|ra[uú]l|pablo|[aá]lvaro|tom[aá]s|gonzalo|alonso|gerardo|juan|diego|carlos|enrique|andr[eé]s|jos[eé]|mart[ií]n|federico|emilio|lorenzo|rodrigo|\bmale\b|hombre|masculin/i;
+  const FEMALE = /\bflo\b|sandy|shelley|grandma|dalia|sabina|helena|laura|elvira|elena|salom[eé]|paloma|paulina|m[oó]nica|marisol|sof[ií]a|luc[ií]a|camila|valentina|isabela|ximena|renata|catalina|\bfemale\b|mujer|femenin|google espa/i;
   const LATAM = /^es[-_](419|MX|US|AR|CO|CL|PE|VE|EC|UY|PY|BO|CR|DO|GT|HN|NI|PA|PR|SV|CU)/i;
 
   const ls = {
@@ -49,6 +49,11 @@
     else if (g === '?') s += 3;
     if (LATAM.test(v.lang)) s += 4;
     if (/natural|online|neural|premium|enhanced|mejorad/i.test(v.name)) s += 2;
+    if (/grandpa|grandma|abuel/i.test(v.name)) s -= 8; // vozes idosas
+    // preferências por papel entre as vozes do macOS
+    if (role === 'narrador' && /eddy/i.test(v.name)) s += 2;
+    if (role === 'pregunta' && /reed|rocko/i.test(v.name)) s += 2;
+    if (role === 'ines' && /paulina|shelley/i.test(v.name)) s += 1;
     return s;
   }
   /* voz escolhida para cada papel: a guardada no painel ou a melhor disponível,
