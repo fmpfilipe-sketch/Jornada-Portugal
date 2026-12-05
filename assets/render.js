@@ -47,6 +47,12 @@
     }).join('');
   }
 
+  /* lugar de personagem no palco: o desenho 2D fica por baixo do 3D, como reserva */
+  function fig(who, mood, anim, face) {
+    return '<div class="c3d" data-who="' + who + '" data-anim="' + anim + '"' + (face ? ' data-face="' + face + '"' : '') + '>' + C[who](mood) + '</div>';
+  }
+  const ANIM = { happy: 'happy', worried: 'worried', doubt: 'doubt' };
+
   /* ---------- PALCO ---------- */
   function stage(slide, st, counts, ctx) {
     const L = (ctx && ctx.lang) === 'pt' ? 'pt' : 'es', p = slide[L] || {}, U = UI[L];
@@ -55,23 +61,23 @@
       case 'title':
         h = '<div class="s-title">' +
           '<div class="card title-card"><div class="kicker">' + esc(p.kicker) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div>' +
-          '<div class="title-right"><div class="figure tall">' + C.mateo('happy') + '</div>' +
+          '<div class="title-right"><div class="figure tall">' + fig('mateo', 'happy', 'wave') + '</div>' +
           '<div class="qr-big card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div></div></div>';
         break;
       case 'say':
-        h = '<div class="s-say"><div class="figure tall">' + C[slide.who](slide.mood) + '</div>' +
+        h = '<div class="s-say"><div class="figure tall">' + (slide.who === 'mateo' || slide.who === 'ep' ? fig(slide.who, slide.mood, slide.who === 'ep' ? 'talk' : (ANIM[slide.mood] || 'idle')) : C[slide.who](slide.mood)) + '</div>' +
           '<div class="bubble big"><div class="bubble-head">' + esc(p.bubble) + '</div><p>' + esc(p.text) + '</p></div></div>';
         break;
       case 'cast':
         h = '<div class="s-cast"><h2 class="hd">' + esc(p.title) + '</h2><div class="cast-row">' +
           ['agencia', 'ia', 'ep'].map(k => '<div class="cast-col c-' + k + '"><div class="bubble small b-' + k + '">' + esc(slide.lines[k][L]) + '</div>' +
-            '<div class="figure mid">' + WHO[k].draw() + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role[L]) + '</span></div></div>').join('') +
+            '<div class="figure mid">' + (k === 'ep' ? fig('ep', 'happy', 'wave') : WHO[k].draw()) + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role[L]) + '</span></div></div>').join('') +
           '</div></div>';
         break;
       case 'scene':
         h = '<div class="s-scene"><div class="scene-head"><span class="round">' + U.round + ' ' + slide.round + '</span><h2>' + esc(p.title) + '</h2></div>' +
           '<p class="scene-text">' + esc(p.text) + '</p><div class="scene-row">' +
-          '<div class="scene-mateo"><div class="figure mid">' + C.mateo(slide.mood || 'doubt') + '</div><div class="nameplate n-mateo"><b>Mateo</b><span>' + (L === 'es' ? 'Cuenca, Ecuador' : 'Cuenca, Equador') + '</span></div></div>' +
+          '<div class="scene-mateo"><div class="figure mid">' + fig('mateo', slide.mood || 'doubt', slide.mood === 'worried' ? 'worried' : 'doubt', 'right') + '</div><div class="nameplate n-mateo"><b>Mateo</b><span>' + (L === 'es' ? 'Cuenca, Ecuador' : 'Cuenca, Equador') + '</span></div></div>' +
           ['agencia', 'ia'].map(k => '<div class="scene-col c-' + k + '"><div class="bubble small b-' + k + '">' + esc(slide.lines[k][L]) + '</div><div class="figure short">' + WHO[k].draw() + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role[L]) + '</span></div></div>').join('') +
           '</div></div>';
         break;
@@ -81,11 +87,11 @@
         const badge = reveal ? U.closed : U.open;
         let right;
         if (reveal && p.ines) {
-          right = '<div class="vote-side"><div class="bubble small b-ep">' + esc(p.ines) + '</div><div class="figure mid">' + C.ep('happy') + '</div><div class="nameplate n-ep"><b>Inês</b><span>Estudar Portugal · Leiria</span></div></div>';
+          right = '<div class="vote-side"><div class="bubble small b-ep">' + esc(p.ines) + '</div><div class="figure mid">' + fig('ep', 'happy', 'point', 'left') + '</div><div class="nameplate n-ep"><b>Inês</b><span>Estudar Portugal · Leiria</span></div></div>';
         } else if (reveal) {
-          right = '<div class="vote-side"><div class="figure mid">' + C.mateo('happy') + '</div></div>';
+          right = '<div class="vote-side"><div class="figure mid">' + fig('mateo', 'happy', 'happy', 'left') + '</div></div>';
         } else {
-          right = '<div class="vote-side"><div class="qr-mid card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div><div class="figure short">' + C.mateo('doubt') + '</div></div>';
+          right = '<div class="vote-side"><div class="qr-mid card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div><div class="figure short">' + fig('mateo', 'doubt', 'doubt', 'left') + '</div></div>';
         }
         h = '<div class="s-vote' + (reveal ? ' is-reveal' : ' is-open') + '"><div class="vote-main">' +
           '<div class="vote-head"><span class="badge' + (reveal ? '' : ' live') + '">' + badge + '</span>' +
@@ -101,11 +107,11 @@
         h = '<div class="s-compare"><h2 class="hd">' + esc(p.title) + '</h2><div class="cmp-row">' + compareCols(slide, counts, L) + '</div></div>';
         break;
       case 'lesson':
-        h = '<div class="s-lesson"><div class="figure mid">' + C.mateo('happy') + '</div><div class="lesson-box card"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div><div class="figure mid">' + C.ep('happy') + '</div></div>';
+        h = '<div class="s-lesson"><div class="figure mid">' + fig('mateo', 'happy', 'happy', 'right') + '</div><div class="lesson-box card"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div><div class="figure mid">' + fig('ep', 'happy', 'nod', 'left') + '</div></div>';
         break;
       case 'end':
         h = '<div class="s-end"><div class="card end-card"><div class="wordmark"><span class="wm-flag"></span>Estudar<br>Portugal</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p class="link">' + esc(p.link) + '</p></div>' +
-          '<div class="figure tall">' + C.mateo('happy') + '</div><div class="figure tall">' + C.ep('happy') + '</div></div>';
+          '<div class="figure tall">' + fig('mateo', 'happy', 'celebrate') + '</div><div class="figure tall">' + fig('ep', 'happy', 'wave') + '</div></div>';
         break;
     }
     const cap = L === 'pt' ? caption(slide) : '';
