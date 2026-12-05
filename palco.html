@@ -21,14 +21,23 @@
   <button id="bPrev" title="Anterior (←)">◀</button>
   <button id="bNext" title="Siguiente (→ o espacio)">▶</button>
   <button id="bFull" title="Pantalla completa (F)">⛶</button>
+  <button id="bVoice" title="Voz (V)">🔇 Voz</button>
+  <button id="bVoices">Voces</button>
   <button id="bKey">Presentador</button>
 </div>
 <div class="warn" id="warn" hidden></div>
+<div class="voice-panel" id="vpanel" hidden>
+  <h3>Voces de la presentación</h3>
+  <p class="vp-note" id="vpNote"></p>
+  <div id="vpRows"></div>
+  <div class="vp-foot"><button id="vpClose">Cerrar</button></div>
+</div>
 
 <script src="/assets/talk.js"></script>
 <script src="/assets/chars.js"></script>
 <script src="/assets/render.js"></script>
 <script src="/assets/net.js"></script>
+<script src="/assets/voice.js"></script>
 <script type="module" src="/assets/stage3d.js"></script>
 <script>
 (function () {
@@ -87,6 +96,7 @@
     const cs = JSON.stringify(state.counts || {});
     if (ss !== structSig) {
       structSig = ss; countSig = cs;
+      if (VOICE.enabled) VOICE.play(slide, state.phase, ss);
       // desenha com barras a zero e depois anima até ao valor real
       const zero = {}; Object.keys(state.counts || {}).forEach(q => zero[q] = {});
       stageEl.innerHTML = RENDER.stage(slide, state, slide.type === 'vote' ? zero : state.counts, { qr: qrSvg, joinShort, lang: LANG });
@@ -133,6 +143,7 @@
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); act('next'); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); act('prev'); }
     else if (k === 'f' || k === 'F') toggleFull();
+    else if (k === 'v' || k === 'V') toggleVoice();
     else if (k === 'r' || k === 'R') {
       const now = Date.now();
       if (now - lastResetPress < 1500) { act('reset'); showWarn(''); lastResetPress = 0; }
@@ -148,6 +159,46 @@
   document.getElementById('bNext').onclick = () => act('next');
   document.getElementById('bFull').onclick = toggleFull;
   document.getElementById('bKey').onclick = askKey;
+
+  // ---- voces ----
+  const bVoice = document.getElementById('bVoice');
+  const vpanel = document.getElementById('vpanel');
+  function toggleVoice() {
+    if (!VOICE.available) { showWarn('Este navegador no tiene síntesis de voz.'); setTimeout(() => showWarn(''), 3000); return; }
+    VOICE.setEnabled(!VOICE.enabled);
+    bVoice.textContent = VOICE.enabled ? '🔊 Voz' : '🔇 Voz';
+    bVoice.classList.toggle('on', VOICE.enabled);
+    if (VOICE.enabled && state) VOICE.play(TALK.slides[state.slide], state.phase, structSig, true);
+  }
+  bVoice.onclick = toggleVoice;
+  function buildPanel() {
+    const list = VOICE.voices();
+    const cur = VOICE.assigned();
+    document.getElementById('vpNote').textContent = list.length
+      ? list.length + ' voces en español en este equipo. El navegador no indica la edad: ajusto el tono de cada papel.'
+      : 'Este equipo no tiene voces en español instaladas. Se usará la voz por defecto del navegador.';
+    const rows = document.getElementById('vpRows');
+    rows.innerHTML = '';
+    for (const role of Object.keys(VOICE.ROLES)) {
+      const row = document.createElement('div'); row.className = 'vp-row';
+      const lab = document.createElement('label'); lab.textContent = VOICE.ROLES[role].label;
+      const sel = document.createElement('select');
+      sel.innerHTML = '<option value="">Automática</option>' + list.map(v => {
+        const g = VOICE.genderOf(v); const gl = g === 'm' ? ' · hombre' : g === 'f' ? ' · mujer' : '';
+        return '<option value="' + RENDER.esc(v.voiceURI) + '">' + RENDER.esc(v.name + ' (' + v.lang + ')' + gl) + '</option>';
+      }).join('');
+      let saved = ''; try { saved = localStorage.getItem('mateo.voice.' + role) || ''; } catch (e) { }
+      sel.value = saved;
+      const auto = document.createElement('small');
+      auto.textContent = !saved && cur[role] ? 'ahora: ' + cur[role].name : '';
+      sel.onchange = () => { VOICE.setVoice(role, sel.value); buildPanel(); };
+      const t = document.createElement('button'); t.textContent = 'Probar'; t.onclick = () => VOICE.test(role);
+      row.append(lab, sel, t, auto); rows.appendChild(row);
+    }
+  }
+  document.getElementById('bVoices').onclick = () => { buildPanel(); vpanel.hidden = false; };
+  document.getElementById('vpClose').onclick = () => { vpanel.hidden = true; };
+  if (window.speechSynthesis && 'onvoiceschanged' in speechSynthesis) speechSynthesis.addEventListener('voiceschanged', () => { if (!vpanel.hidden) buildPanel(); });
 
   tick();
 })();

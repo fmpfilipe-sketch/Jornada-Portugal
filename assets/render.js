@@ -5,7 +5,7 @@
   const WHO = {
     agencia: { name: 'Don Garantizado', role: { pt: 'Agência no Equador', es: 'Agencia en Ecuador' }, tag: { pt: 'Conselho da agência', es: 'Consejo de la agencia' }, draw: () => C.agencia() },
     ia: { name: 'ChatBot', role: { pt: 'Inteligência artificial', es: 'Inteligencia artificial' }, tag: { pt: 'Resposta da IA', es: 'Respuesta de la IA' }, draw: () => C.ia() },
-    ep: { name: 'Inês', role: { pt: 'Estudar Portugal · Leiria', es: 'Estudar Portugal · Leiria' }, tag: { pt: 'Estudar Portugal', es: 'Estudar Portugal' }, draw: (m) => C.ep(m) }
+    ep: { name: 'Inês', role: { pt: 'Estudar Portugal · Lisboa', es: 'Estudar Portugal · Lisboa' }, tag: { pt: 'Estudar Portugal', es: 'Estudar Portugal' }, draw: (m) => C.ep(m) }
   };
   const UI = {
     pt: { reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votação aberta', closed: 'Resultados', right: 'Resposta certa', phoneVote: 'Vota no telemóvel', join: 'Participa em', waiting: 'A apresentação vai começar. Deixa esta página aberta.', yourVote: 'O teu voto ficou registado. Podes mudar até a votação fechar.', tapVote: 'Toca numa opção para votar', resultsSoon: 'Olha para o ecrã: os resultados estão a aparecer.', youChose: 'Escolheste', saidBy: 'Disse' },
@@ -87,7 +87,7 @@
         const badge = reveal ? U.closed : U.open;
         let right;
         if (reveal && p.ines) {
-          right = '<div class="vote-side"><div class="bubble small b-ep">' + esc(p.ines) + '</div><div class="figure mid">' + fig('ep', 'happy', 'point', 'left') + '</div><div class="nameplate n-ep"><b>Inês</b><span>Estudar Portugal · Leiria</span></div></div>';
+          right = '<div class="vote-side"><div class="bubble small b-ep">' + esc(p.ines) + '</div><div class="figure mid">' + fig('ep', 'happy', 'point', 'left') + '</div><div class="nameplate n-ep"><b>Inês</b><span>Estudar Portugal · Lisboa</span></div></div>';
         } else if (reveal) {
           right = '<div class="vote-side"><div class="figure mid">' + fig('mateo', 'happy', 'happy', 'left') + '</div></div>';
         } else {

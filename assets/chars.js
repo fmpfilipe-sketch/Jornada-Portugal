@@ -97,7 +97,7 @@
       '</svg>';
   }
 
-  // Inês: da equipa da Estudar Portugal, em Leiria; casaco verde e pasta com documentos
+  // Inês: da equipa da Estudar Portugal, em Lisboa; casaco verde e pasta com documentos
   function ep(mood) {
     mood = mood || 'happy';
     return '<svg class="char" viewBox="0 0 200 430" xmlns="http://www.w3.org/2000/svg" aria-label="Inês, Estudar Portugal">' +

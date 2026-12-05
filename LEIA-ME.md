@@ -26,6 +26,15 @@ Para entrar como apresentador, abre `/palco`, clica em "Apresentador" (canto sup
 
 Se o palco mostrar um aviso vermelho a dizer que falta a base de dados, o passo 3 não ficou feito.
 
+## Vozes
+
+A apresentação pode ser lida em voz alta, em espanhol, com as vozes do próprio browser: um narrador (homem, 25 anos), uma voz para as perguntas e opções (homem, 40 anos) e a voz da Inês (mulher, 27 anos). O narrador lê também as falas do Mateo, da agência e do ChatBot.
+
+- No palco, carrega em «🔇 Voz» (ou tecla V) para ligar. Em «Voces» escolhes a voz de cada papel e ouves um exemplo; a escolha fica guardada nesse computador.
+- No telemóvel, cada pessoa liga a voz no botão «🔇 Voz» do topo. Começa desligada.
+- O browser não diz a idade nem o género das vozes. A escolha automática usa os nomes das vozes conhecidas e o tom de cada papel. As vozes dependem do computador: o Microsoft Edge no Windows tem vozes naturais em espanhol do México (Jorge, Dalia); no Mac, as vozes instalam-se em Definições do Sistema → Acessibilidade → Conteúdo falado.
+- Antes do dia, abre «Voces» no portátil do projetor, escolhe e experimenta as três.
+
 ## Ensaiar ou apresentar sem internet
 
 Com Node.js 18 ou mais recente:
@@ -45,5 +54,5 @@ Antes do dia, apaga os votos dos ensaios: no comando, "Recomeçar tudo".
 ## Antes de apresentar, confirma
 
 - Os factos legais (SEF extinto em outubro de 2023 e substituído pela AIMA; Apostila de Haia; trabalho de estudantes; meios de subsistência com referência ao salário mínimo) estão certos à data de hoje. Convém confirmar os requisitos do visto junto dos serviços consulares antes da sessão, porque mudam.
-- A frase da Inês "Estou a dez minutos de distância" (ronda 8) só faz sentido se o estudante estudar perto de Leiria. Ajusta se for o caso.
+- A frase da Inês "Estou a dez minutos de distância" (ronda 8) só faz sentido se o estudante estudar perto de Lisboa. Ajusta se for o caso.
 - O nome da agência (Don Garantizado) é inventado de propósito, para não visar nenhuma empresa real.

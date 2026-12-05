@@ -42,7 +42,7 @@
           ia: { pt: 'Claro! Aqui tens uma lista de 27 passos para estudar em Portugal…', es: '¡Claro! Aquí tienes una lista de 27 pasos para estudiar en Portugal…' },
           ep: { pt: 'Moro cá. Conheço as universidades, os prazos e as ruas onde vais viver.', es: 'Vivo aquí. Conozco las universidades, los plazos y las calles donde vas a vivir.' }
         },
-        notes: 'Apresentar os três: Don Garantizado (agência no Equador), o ChatBot e a Inês, da Estudar Portugal, em Leiria. A partir daqui, em cada ronda, ouvimos primeiro a agência e a IA.'
+        notes: 'Apresentar os três: Don Garantizado (agência no Equador), o ChatBot e a Inês, da Estudar Portugal, em Lisboa. A partir daqui, em cada ronda, ouvimos primeiro a agência e a IA.'
       },
 
       /* REFLEXÃO 1 · simples ou complicado */
@@ -230,12 +230,12 @@
         pt: {
           title: 'O que deve o Mateo fazer?',
           explain: 'Um T1 em Lisboa a 350 € é sinal de burla. O senhorio que «está fora» e pede a caução antes da visita é um esquema que se repete todos os anos com estudantes. O contrato de arrendamento é comunicado às Finanças pelo senhorio, e o Mateo vai precisar dele para a autorização de residência. Às vezes a melhor opção nem fica em Lisboa.',
-          ines: 'Sabemos quanto custa um quarto em Leiria, em Coimbra ou em Lisboa, e confirmamos a casa antes de alguém pagar.'
+          ines: 'Sabemos quanto custa um quarto em Lisboa, em Coimbra ou em Leiria, e confirmamos a casa antes de alguém pagar.'
         },
         es: {
           title: '¿Qué debe hacer Mateo?',
           explain: 'Un departamento en Lisboa a 350 € es señal de estafa. El dueño que «está fuera» y pide la garantía antes de la visita es un esquema que se repite cada año con estudiantes. El contrato de arriendo lo comunica el dueño a Hacienda (Finanças), y Mateo lo va a necesitar para su permiso de residencia. A veces la mejor opción ni siquiera está en Lisboa.',
-          ines: 'Sabemos cuánto cuesta una habitación en Leiria, en Coimbra o en Lisboa, y confirmamos la vivienda antes de que alguien pague.'
+          ines: 'Sabemos cuánto cuesta una habitación en Lisboa, en Coimbra o en Leiria, y confirmamos la vivienda antes de que alguien pague.'
         },
         options: [
           { id: 'a', from: 'ia', pt: 'Transfere já: o preço bate com a média que a IA deu', es: 'Transfiere ya: el precio coincide con el promedio que dio la IA' },
@@ -336,12 +336,12 @@
         pt: {
           title: 'Quem me pode ajudar a conhecer como as coisas funcionam em Portugal?',
           explain: 'Conhecer um país é saber como funciona a secretaria de uma universidade, quanto custa um quarto em setembro, que documento a AIMA está a pedir este mês. Isto não vem num folheto: aprende-se a viver cá e a acompanhar estudantes, ano após ano.',
-          ines: 'Estamos em Leiria e é isto que fazemos todos os dias.'
+          ines: 'Estamos em Lisboa e é isto que fazemos todos os dias.'
         },
         es: {
           title: '¿Quién me puede ayudar a conocer cómo funcionan las cosas en Portugal?',
           explain: 'Conocer un país es saber cómo funciona la secretaría de una universidad, cuánto cuesta una habitación en septiembre, qué documento está pidiendo la AIMA este mes. Eso no viene en un folleto: se aprende viviendo aquí y acompañando estudiantes, año tras año.',
-          ines: 'Estamos en Leiria y esto es lo que hacemos todos los días.'
+          ines: 'Estamos en Lisboa y esto es lo que hacemos todos los días.'
         },
         options: [
           { id: 'a', pt: 'Quem me vende o serviço a partir do Equador', es: 'Quien me vende el servicio desde Ecuador' },
