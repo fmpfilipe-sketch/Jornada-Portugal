@@ -8,8 +8,8 @@
     ep: { name: 'Inês', role: { pt: 'Estudar Portugal · Lisboa', es: 'Estudar Portugal · Lisboa' }, tag: { pt: 'Estudar Portugal', es: 'Estudar Portugal' }, draw: (m) => C.ep(m) }
   };
   const UI = {
-    pt: { reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votação aberta', closed: 'Resultados', right: 'Resposta certa', phoneVote: 'Vota no telemóvel', join: 'Participa em', waiting: 'A apresentação vai começar. Deixa esta página aberta.', yourVote: 'O teu voto ficou registado. Podes mudar até a votação fechar.', tapVote: 'Toca numa opção para votar', resultsSoon: 'Olha para o ecrã: os resultados estão a aparecer.', youChose: 'Escolheste', saidBy: 'Disse' },
-    es: { reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votación abierta', closed: 'Resultados', right: 'Respuesta correcta', phoneVote: 'Vota en tu celular', join: 'Participa en', waiting: 'La presentación va a empezar. Deja esta página abierta.', yourVote: 'Tu voto quedó registrado. Puedes cambiarlo hasta que se cierre la votación.', tapVote: 'Toca una opción para votar', resultsSoon: 'Mira la pantalla: los resultados están apareciendo.', youChose: 'Elegiste', saidBy: 'Lo dijo' }
+    pt: { newRound: 'Novo Cenário', reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votação aberta', closed: 'Resultados', right: 'Resposta certa', phoneVote: 'Vota no telemóvel', join: 'Participa em', waiting: 'A apresentação vai começar. Deixa esta página aberta.', yourVote: 'O teu voto ficou registado. Podes mudar até a votação fechar.', tapVote: 'Toca numa opção para votar', resultsSoon: 'Olha para o ecrã: os resultados estão a aparecer.', youChose: 'Escolheste', saidBy: 'Disse' },
+    es: { newRound: 'Nuevo Escenario', reflect: 'Para pensar', round: 'Ronda', votes: 'votos', vote1: 'voto', open: 'Votación abierta', closed: 'Resultados', right: 'Respuesta correcta', phoneVote: 'Vota en tu celular', join: 'Participa en', waiting: 'La presentación va a empezar. Deja esta página abierta.', yourVote: 'Tu voto quedó registrado. Puedes cambiarlo hasta que se cierre la votación.', tapVote: 'Toca una opción para votar', resultsSoon: 'Mira la pantalla: los resultados están apareciendo.', youChose: 'Elegiste', saidBy: 'Lo dijo' }
   };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,6 +53,16 @@
   }
   const ANIM = { happy: 'happy', worried: 'worried', doubt: 'doubt' };
 
+  /* fundo das páginas que abrem uma ronda: tom azul, riscas, rota Equador–Portugal e o número da ronda em grande */
+  function roundBg(n) {
+    return '<div class="round-bg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="none">' +
+      '<text x="1570" y="860" text-anchor="end" class="rb-num">' + esc(n) + '</text>' +
+      '<path d="M120 800 C 420 760, 520 420, 860 420 S 1300 260, 1480 130" class="rb-route"/>' +
+      '<circle cx="120" cy="800" r="14" class="rb-dot"/><circle cx="1480" cy="130" r="14" class="rb-dot"/>' +
+      '<path d="M0 0 H1600 V18 H0Z" class="rb-band"/><path d="M0 882 H1600 V900 H0Z" class="rb-band"/>' +
+      '</svg></div>';
+  }
+
   /* ---------- PALCO ---------- */
   function stage(slide, st, counts, ctx) {
     const L = (ctx && ctx.lang) === 'pt' ? 'pt' : 'es', p = slide[L] || {}, U = UI[L];
@@ -75,7 +85,7 @@
           '</div></div>';
         break;
       case 'scene':
-        h = '<div class="s-scene"><div class="scene-head"><span class="round">' + U.round + ' ' + slide.round + '</span><h2>' + esc(p.title) + '</h2></div>' +
+        h = '<div class="s-scene"><div class="scene-head"><span class="round round-new">' + U.round + ' ' + slide.round + ' · ' + U.newRound + '</span><h2>' + esc(p.title) + '</h2></div>' +
           '<p class="scene-text">' + esc(p.text) + '</p><div class="scene-row">' +
           '<div class="scene-mateo"><div class="figure mid">' + fig('mateo', slide.mood || 'doubt', slide.mood === 'worried' ? 'worried' : 'doubt', 'right') + '</div><div class="nameplate n-mateo"><b>Mateo</b><span>' + (L === 'es' ? 'Cuenca, Ecuador' : 'Cuenca, Equador') + '</span></div></div>' +
           ['agencia', 'ia'].map(k => '<div class="scene-col c-' + k + '"><div class="bubble small b-' + k + '">' + esc(slide.lines[k][L]) + '</div><div class="figure short">' + WHO[k].draw() + '</div><div class="nameplate n-' + k + '"><b>' + esc(WHO[k].name) + '</b><span>' + esc(WHO[k].role[L]) + '</span></div></div>').join('') +
@@ -115,7 +125,7 @@
         break;
     }
     const cap = L === 'pt' ? caption(slide) : '';
-    return '<div class="stage-inner">' + h + '</div>' + (cap ? '<div class="subtitle"><span class="flag-es">ES</span>' + esc(cap) + '</div>' : '');
+    return (slide.type === 'scene' ? roundBg(slide.round) : '') + '<div class="stage-inner">' + h + '</div>' + (cap ? '<div class="subtitle"><span class="flag-es">ES</span>' + esc(cap) + '</div>' : '');
   }
 
   function compareCols(slide, counts, lang) {
@@ -140,7 +150,7 @@
       case 'cast':
         return '<h2 class="ph-h">' + esc(p.title) + '</h2>' + ['agencia', 'ia', 'ep'].map(k => personCard(k, slide.lines[k][lang], lang)).join('');
       case 'scene':
-        return '<div class="ph-round">' + u.round + ' ' + slide.round + '</div><h2 class="ph-h">' + esc(p.title) + '</h2><p class="ph-text">' + esc(p.text) + '</p>' +
+        return '<div class="ph-newround"><div class="ph-round round-new">' + u.round + ' ' + slide.round + ' · ' + u.newRound + '</div><h2 class="ph-h">' + esc(p.title) + '</h2><p class="ph-text">' + esc(p.text) + '</p></div>' +
           ['agencia', 'ia'].map(k => personCard(k, slide.lines[k][lang], lang)).join('');
       case 'vote': {
         const reveal = st.phase === 'reveal', open = st.phase === 'open';

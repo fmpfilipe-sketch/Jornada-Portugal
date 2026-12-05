@@ -238,5 +238,16 @@ canvas.stage3d { position: fixed; inset: 0; width: 100%; height: 100%; pointer-e
 .vp-row button, .vp-foot button { font: 600 13px var(--body); padding: 5px 10px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
 .vp-row small { grid-column: 2 / 4; font-size: 12px; opacity: .65; }
 .vp-foot { text-align: right; }
-.ph-voice { border: 2px solid var(--ink); background: #fff; font: 600 13px var(--body); padding: 3px 8px; margin-right: 8px; border-radius: 4px; }
+.ph-voice { white-space: nowrap; border: 2px solid var(--ink); background: #fff; font: 600 13px var(--body); padding: 3px 8px; margin-right: 8px; border-radius: 4px; }
 .ph-voice.on { background: #f6c945; }
+
+/* páginas de abertura de ronda («Nuevo Escenario») */
+.round-bg { position: absolute; inset: 0; background-color: #d6e6f2; background-image: repeating-linear-gradient(135deg, rgba(29,78,137,.07) 0 16px, transparent 16px 32px), radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.55), transparent 65%); }
+.round-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rb-num { font-family: var(--head); font-size: 760px; fill: rgba(29,78,137,.10); }
+.rb-route { fill: none; stroke: rgba(29,78,137,.35); stroke-width: 6; stroke-dasharray: 18 16; stroke-linecap: round; }
+.rb-dot { fill: #fff; stroke: var(--blue); stroke-width: 5; }
+.rb-band { fill: var(--blue); }
+.round.round-new { background: var(--blue); box-shadow: 4px 4px 0 var(--ink); }
+.ph-newround { margin: -6px -6px 14px; padding: 14px 12px 6px; border: 3px solid var(--blue); border-radius: 6px; background-color: #d6e6f2; background-image: repeating-linear-gradient(135deg, rgba(29,78,137,.08) 0 10px, transparent 10px 20px); }
+.ph-round.round-new { background: var(--blue); }
