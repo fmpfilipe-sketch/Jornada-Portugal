@@ -1,7 +1,7 @@
 /* Personagens 3D (Mateo e Inês), construídas em código com three.js.
    Estilo desenho animado: sombreado em degraus e contorno preto.
    Cada personagem tem um esqueleto simples (grupos) e animações por nome:
-   idle, wave, doubt, happy, worried, celebrate, talk, point, nod. */
+   idle, wave, doubt, happy, worried, celebrate, jump, talk, point, nod. */
 import * as THREE from 'three';
 
 const INK = '#1e1a16';
@@ -342,7 +342,7 @@ const JOINTS = ['body', 'hips', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 
 function base() {
   const p = {};
   for (const j of JOINTS) p[j] = [0, 0, 0];
-  p.y = 0; p.mouth = 0.22; p.smile = 1; p.browUp = 0; p.browIn = 0; p.browAsym = 0; p.lookX = 0; p.lookY = 0;
+  p.y = 0; p.mouth = 0.22; p.smile = 1; p.browUp = 0; p.browIn = 0; p.browAsym = 0; p.lookX = 0; p.lookY = 0; p.grin = 0; p.squint = 0;
   return p;
 }
 function breathe(p, t, ph) {
@@ -400,6 +400,33 @@ export const POSES = {
     p.elL = [0, 0, -0.35]; p.elR = [0, 0, 0.35];
     p.hipL[0] = p.hipR[0] = -0.35 * (1 - j); p.knL[0] = p.knR[0] = 0.6 * (1 - j); p.anL[0] = p.anR[0] = -0.25 * (1 - j);
     p.mouth = 0.95; p.browUp = 0.03;
+    return p;
+  },
+  // aos pulos, braços no ar e sorriso rasgado
+  jump(t, ph) {
+    const p = breathe(base(), t, ph);
+    const c = (t * 0.8) % 1;
+    const air = c >= 0.25 && c < 0.75 ? (c - 0.25) / 0.5 : -1;
+    let a, k;
+    if (air >= 0) {
+      k = 0; a = 0.38 * Math.sin(Math.PI * air);
+      p.y = 0.28 * 4 * air * (1 - air);
+      p.head[0] = -0.12 * Math.sin(Math.PI * air);
+    } else {
+      const u = c >= 0.75 ? (c - 0.75) / 0.5 : (c + 0.25) / 0.5;
+      k = Math.sin(Math.PI * u); a = 0.5 * k;
+      p.y = -0.74 * (1 - Math.cos(a));
+      p.chest[0] = 0.1 * k; p.head[0] = -0.05 * k;
+    }
+    p.hipL[0] = p.hipR[0] = -a; p.knL[0] = p.knR[0] = 2 * a; p.anL[0] = p.anR[0] = -a;
+    p.hipL[2] = 0.06; p.hipR[2] = -0.06;
+    const up = 2.6 - 0.15 * k, w = 0.08 * Math.sin(t * 12);
+    p.shL = [-0.1, 0, up + w]; p.shR = [-0.1, 0, -up + w];
+    p.elL = [0, 0, -0.15]; p.elR = [0, 0, 0.15];
+    p.wrL = [0, 0, 0.3 * Math.sin(t * 14)]; p.wrR = [0, 0, -0.3 * Math.sin(t * 14 + 0.6)];
+    p.head[2] = 0.08 * Math.sin(t * 2.6);
+    p.lookX = 0; p.lookY = 0.25;
+    p.mouth = 1; p.grin = 1; p.squint = 0.55; p.browUp = 0.04;
     return p;
   },
   talk(t, ph) {
@@ -464,7 +491,7 @@ function finish(root, J, F, D) {
       J.body.position.y = pose.y;
       // boca
       const open = Math.max(0.06, pose.mouth);
-      F.mouth.scale.set(0.55 + 0.45 * Math.min(1, open * 1.4), open, 1);
+      F.mouth.scale.set((0.55 + 0.45 * Math.min(1, open * 1.4)) * (1 + 0.32 * (pose.grin || 0)), open, 1);
       F.mouth.rotation.z = pose.smile < 0 ? Math.PI : 0;
       F.mouth.position.y = pose.smile < 0 ? -0.02 : 0;
       // sobrancelhas
@@ -480,7 +507,7 @@ function finish(root, J, F, D) {
       let lid = 1;
       if (blinkT >= 0) { blinkT += dt; const k = blinkT / 0.14; lid = k < 1 ? Math.abs(1 - 2 * k) : 1; if (k >= 1) blinkT = -1; }
       for (const e of F.eyes) {
-        e.g.scale.y = Math.max(0.08, lid);
+        e.g.scale.y = Math.max(0.08, Math.min(lid, 1 - 0.45 * (pose.squint || 0)));
         e.ir.position.x = 0.012 * pose.lookX * -1;
         e.ir.position.y = 0.012 * pose.lookY;
       }

@@ -104,7 +104,11 @@
   /* o que se lê em cada diapositivo, por ordem */
   function script(slide, phase) {
     const e = slide.es || {}, L = [];
-    const say = (role, text) => { if (text) L.push({ role, text }); };
+    const say = (role, text) => {
+      if (Array.isArray(text)) text = text.join(' ');
+      if (text) text = text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+      if (text) L.push({ role, text });
+    };
     const line = (k) => {
       const t = slide.lines && slide.lines[k] && slide.lines[k].es;
       if (!t) return;

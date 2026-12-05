@@ -385,9 +385,9 @@
 
 
       {
-        type: 'say', who: 'mateo', mood: 'happy',
-        pt: { bubble: 'Consegui!', text: 'Começo as aulas em setembro. Já tenho casa, NIF e um português que toda a gente percebe.' },
-        es: { bubble: '¡Lo logré!', text: 'Empiezo las clases en septiembre. Ya tengo vivienda, NIF y un portugués que todos entienden.' },
+        type: 'say', who: 'mateo', mood: 'joy', anim: 'jump', joy: true,
+        pt: { bubble: ['Consegui!', 'Consegui!', 'Consegui!'], text: 'Começo as aulas em setembro. Já tenho casa, NIF e um português que toda a gente percebe. E o melhor de tudo: a minha família sente-se segura e tranquila. Obrigado, Portugal! 😄' },
+        es: { bubble: ['¡Lo logré!', '¡Lo logré!', '¡Lo logré!'], text: 'Empiezo las clases en septiembre. Ya tengo vivienda, NIF y un portugués que todos entienden. Y lo mejor de todo: mi familia se siente segura y tranquila. ¡Gracias a Portugal! 😄' },
         notes: 'Final feliz do Mateo. Fazer a pausa antes da última votação.'
       },
 
@@ -420,8 +420,8 @@
 
       {
         type: 'end',
-        pt: { title: 'Obrigado!', text: 'Estudar Portugal · Leiria', link: 'estudarportugal.com' },
-        es: { title: '¡Gracias!', text: 'Estudar Portugal · Leiria, Portugal', link: 'estudarportugal.com' },
+        pt: { title: 'Obrigado!', text: 'Estudar Portugal - Lisboa, Portugal', link: 'estudarportugal.com' },
+        es: { title: '¡Gracias!', text: 'Estudar Portugal - Lisboa, Portugal', link: 'estudarportugal.com' },
         notes: 'Convidar a sala a falar com a equipa no fim. Deixar este ecrã durante as perguntas.'
       }
     ]

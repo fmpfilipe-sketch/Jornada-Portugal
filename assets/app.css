@@ -252,3 +252,19 @@ canvas.stage3d { position: fixed; inset: 0; width: 100%; height: 100%; pointer-e
 .ph-newround { margin: -6px -6px 14px; padding: 14px 12px 6px; border: 3px solid var(--blue); border-radius: 6px; background-color: #d6e6f2; background-image: radial-gradient(rgba(29,78,137,.18) 1.2px, transparent 1.8px); background-size: 14px 14px; }
 .ph-round.round-new { background: var(--blue); }
 .round-bg ~ .stage-inner .bubble.b-ia, .ph-newround ~ .c-ia .bubble.b-ia { background: #fff1b8; }
+
+/* Mateo conseguiu: «¡Lo logré!» três vezes, a verde, em escada */
+.bubble-head.joy { color: #1f8a3b; line-height: 1.05; }
+.bubble-head .bh-line { display: block; }
+.bubble-head.joy .bh-line:nth-child(2) { padding-left: 1.2em; }
+.bubble-head.joy .bh-line:nth-child(3) { padding-left: 2.4em; }
+.bubble.big.joyful { margin-bottom: 60px; font-size: 38px; }
+.bubble.big.joyful .bubble-head { font-size: 60px; margin-bottom: 14px; }
+.ph-fig.hop svg { animation: hop .9s cubic-bezier(.3,0,.4,1) infinite; transform-origin: 50% 100%; }
+@keyframes hop { 0%,100% { transform: translateY(0) scaleY(.94); } 12% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-16%); } 88% { transform: translateY(0) scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .ph-fig.hop svg { animation: none; } }
+/* página da lição: título azul-céu */
+.lesson-box h1, .ph-card.lesson h1 { color: #1e9be8; }
+/* página final: logótipo da Estudar Portugal */
+.end-logo { display: block; height: 92px; width: auto; }
+.ph-card .end-logo { height: 52px; margin: 0 auto 6px; }

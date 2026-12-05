@@ -51,7 +51,12 @@
   function fig(who, mood, anim, face) {
     return '<div class="c3d" data-who="' + who + '" data-anim="' + anim + '"' + (face ? ' data-face="' + face + '"' : '') + '>' + C[who](mood) + '</div>';
   }
-  const ANIM = { happy: 'happy', worried: 'worried', doubt: 'doubt' };
+  const ANIM = { happy: 'happy', worried: 'worried', doubt: 'doubt', joy: 'jump' };
+  /* cabeçalho do balão: aceita texto ou lista de linhas; slide.joy pinta-o de verde */
+  function bhead(slide, b) {
+    const lines = Array.isArray(b) ? b : [b];
+    return '<div class="bubble-head' + (slide.joy ? ' joy' : '') + '">' + lines.map(x => '<span class="bh-line">' + esc(x) + '</span>').join('') + '</div>';
+  }
 
   /* fundo das páginas que abrem uma ronda: tom azul, riscas, rota Equador–Portugal e o número da ronda em grande */
   function roundBg(n) {
@@ -75,8 +80,8 @@
           '<div class="qr-big card">' + ctx.qr + '<div class="qr-url">' + esc(ctx.joinShort) + '</div></div></div></div>';
         break;
       case 'say':
-        h = '<div class="s-say"><div class="figure tall">' + (slide.who === 'mateo' || slide.who === 'ep' ? fig(slide.who, slide.mood, slide.who === 'ep' ? 'talk' : (ANIM[slide.mood] || 'idle')) : C[slide.who](slide.mood)) + '</div>' +
-          '<div class="bubble big"><div class="bubble-head">' + esc(p.bubble) + '</div><p>' + esc(p.text) + '</p></div></div>';
+        h = '<div class="s-say"><div class="figure tall">' + (slide.who === 'mateo' || slide.who === 'ep' ? fig(slide.who, slide.mood, slide.anim || (slide.who === 'ep' ? 'talk' : (ANIM[slide.mood] || 'idle'))) : C[slide.who](slide.mood)) + '</div>' +
+          '<div class="bubble big' + (slide.joy ? ' joyful' : '') + '">' + bhead(slide, p.bubble) + '<p>' + esc(p.text) + '</p></div></div>';
         break;
       case 'cast':
         h = '<div class="s-cast"><h2 class="hd">' + esc(p.title) + '</h2><div class="cast-row">' +
@@ -120,7 +125,7 @@
         h = '<div class="s-lesson"><div class="figure mid">' + fig('mateo', 'happy', 'happy', 'right') + '</div><div class="lesson-box card"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div><div class="figure mid">' + fig('ep', 'happy', 'nod', 'left') + '</div></div>';
         break;
       case 'end':
-        h = '<div class="s-end"><div class="card end-card"><div class="wordmark"><span class="wm-flag"></span>Estudar<br>Portugal</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p class="link">' + esc(p.link) + '</p></div>' +
+        h = '<div class="s-end"><div class="card end-card"><img class="end-logo" src="/assets/logo-estudar-portugal.svg" alt="Estudar Portugal"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p class="link">' + esc(p.link) + '</p></div>' +
           '<div class="figure tall">' + fig('mateo', 'happy', 'celebrate') + '</div><div class="figure tall">' + fig('ep', 'happy', 'wave') + '</div></div>';
         break;
     }
@@ -146,7 +151,7 @@
       case 'title':
         return '<div class="ph-card"><div class="kicker">' + esc(p.kicker) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><div class="ph-fig">' + C.mateo('happy') + '</div><p class="hint">' + esc(u.waiting) + '</p></div>';
       case 'say':
-        return '<div class="ph-say"><div class="ph-fig">' + C[slide.who](slide.mood) + '</div><div class="bubble"><div class="bubble-head">' + esc(p.bubble) + '</div><p>' + esc(p.text) + '</p></div></div>';
+        return '<div class="ph-say"><div class="ph-fig' + (slide.anim === 'jump' ? ' hop' : '') + '">' + C[slide.who](slide.mood) + '</div><div class="bubble' + (slide.joy ? ' joyful' : '') + '">' + bhead(slide, p.bubble) + '<p>' + esc(p.text) + '</p></div></div>';
       case 'cast':
         return '<h2 class="ph-h">' + esc(p.title) + '</h2>' + ['agencia', 'ia', 'ep'].map(k => personCard(k, slide.lines[k][lang], lang)).join('');
       case 'scene':
@@ -179,7 +184,7 @@
       case 'lesson':
         return '<div class="ph-card lesson"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p></div>';
       case 'end':
-        return '<div class="ph-card"><div class="wordmark"><span class="wm-flag"></span>Estudar Portugal</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p><a href="https://estudarportugal.com" target="_blank" rel="noopener">' + esc(p.link) + '</a></p><div class="ph-fig">' + C.ep('happy') + '</div></div>';
+        return '<div class="ph-card"><img class="end-logo" src="/assets/logo-estudar-portugal.svg" alt="Estudar Portugal"><h1>' + esc(p.title) + '</h1><p>' + esc(p.text) + '</p><p><a href="https://estudarportugal.com" target="_blank" rel="noopener">' + esc(p.link) + '</a></p><div class="ph-fig">' + C.ep('happy') + '</div></div>';
     }
     return '';
   }

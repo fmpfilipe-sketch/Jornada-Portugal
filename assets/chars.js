@@ -4,15 +4,25 @@
   const S = 'stroke="' + INK + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 
   function mouth(mood, cx, cy) {
+    if (mood === 'joy') return '<path d="M' + (cx - 20) + ' ' + (cy - 4) + ' Q' + cx + ' ' + (cy - 1) + ' ' + (cx + 20) + ' ' + (cy - 4) + ' Q' + (cx + 18) + ' ' + (cy + 24) + ' ' + cx + ' ' + (cy + 24) + ' Q' + (cx - 18) + ' ' + (cy + 24) + ' ' + (cx - 20) + ' ' + (cy - 4) + ' Z" fill="#7a2430" ' + S + '/>' +
+      '<path d="M' + (cx - 16) + ' ' + (cy - 2) + ' Q' + cx + ' ' + (cy + 1) + ' ' + (cx + 16) + ' ' + (cy - 2) + ' L' + (cx + 15) + ' ' + (cy + 4) + ' Q' + cx + ' ' + (cy + 7) + ' ' + (cx - 15) + ' ' + (cy + 4) + ' Z" fill="#fff"/>' +
+      '<ellipse cx="' + cx + '" cy="' + (cy + 17) + '" rx="8" ry="4" fill="#df6b78"/>';
     if (mood === 'happy') return '<path d="M' + (cx - 14) + ' ' + cy + ' Q' + cx + ' ' + (cy + 16) + ' ' + (cx + 14) + ' ' + cy + '" fill="#fff" ' + S + '/>';
     if (mood === 'worried') return '<path d="M' + (cx - 11) + ' ' + (cy + 6) + ' Q' + cx + ' ' + (cy - 5) + ' ' + (cx + 11) + ' ' + (cy + 6) + '" fill="none" ' + S + '/>';
     if (mood === 'doubt') return '<path d="M' + (cx - 10) + ' ' + (cy + 3) + ' L' + (cx + 10) + ' ' + (cy - 1) + '" fill="none" ' + S + '/>';
     return '<path d="M' + (cx - 10) + ' ' + (cy + 1) + ' Q' + cx + ' ' + (cy + 7) + ' ' + (cx + 10) + ' ' + (cy + 1) + '" fill="none" ' + S + '/>';
   }
   function brows(mood) {
+    if (mood === 'joy') return '<path d="M74 82 Q82 74 90 82 M110 82 Q118 74 126 82" ' + S + ' fill="none"/>';
     if (mood === 'worried') return '<path d="M74 86 L90 92 M126 86 L110 92" ' + S + ' fill="none"/>';
     if (mood === 'doubt') return '<path d="M74 88 L90 88 M110 82 L126 88" ' + S + ' fill="none"/>';
     return '<path d="M74 88 Q82 82 90 88 M110 88 Q118 82 126 88" ' + S + ' fill="none"/>';
+  }
+
+  function arm(d, hx, hy) {
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="22" stroke-linecap="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#f2c230" stroke-width="15" stroke-linecap="round"/>' +
+      '<circle cx="' + hx + '" cy="' + hy + '" r="11" fill="#c98b5e" ' + S + '/>';
   }
 
   // Mateo: estudante equatoriano, camisola amarela, mochila azul, pin com as cores do Equador
@@ -33,19 +43,17 @@
       // pin Equador
       '<g transform="translate(118 196)"><rect x="-9" y="-9" width="18" height="18" rx="9" fill="#ffd100" ' + S.replace('4"', '2.5"') + '/><rect x="-8" y="0" width="16" height="4" fill="#0033a0"/><rect x="-7" y="4" width="14" height="3" fill="#d52b1e"/></g>' +
       // braços
-      '<path d="M142 176 Q160 220 156 270" fill="none" stroke="' + INK + '" stroke-width="22" stroke-linecap="round"/>' +
-      '<path d="M142 176 Q160 220 156 270" fill="none" stroke="#f2c230" stroke-width="15" stroke-linecap="round"/>' +
-      '<circle cx="156" cy="276" r="11" fill="#c98b5e" ' + S + '/>' +
-      '<path d="M58 176 Q40 222 46 270" fill="none" stroke="' + INK + '" stroke-width="22" stroke-linecap="round"/>' +
-      '<path d="M58 176 Q40 222 46 270" fill="none" stroke="#f2c230" stroke-width="15" stroke-linecap="round"/>' +
-      '<circle cx="46" cy="276" r="11" fill="#c98b5e" ' + S + '/>' +
+      (mood === 'joy' ? arm('M140 172 Q176 120 170 40', 170, 32) + arm('M60 172 Q24 120 30 40', 30, 32) :
+        arm('M142 176 Q160 220 156 270', 156, 276) + arm('M58 176 Q40 222 46 270', 46, 276)) +
       // pescoço e cabeça
       '<rect x="88" y="132" width="24" height="24" fill="#c98b5e" ' + S + '/>' +
       '<circle cx="100" cy="100" r="46" fill="#c98b5e" ' + S + '/>' +
       '<circle cx="54" cy="104" r="9" fill="#c98b5e" ' + S + '/><circle cx="146" cy="104" r="9" fill="#c98b5e" ' + S + '/>' +
       '<path d="M54 92 Q52 48 100 46 Q150 46 148 92 Q140 70 120 72 Q122 62 108 64 Q96 74 70 72 Q58 76 54 92 Z" fill="#2a1d14" ' + S + '/>' +
       brows(mood) +
-      '<circle cx="82" cy="102" r="5" fill="' + INK + '"/><circle cx="118" cy="102" r="5" fill="' + INK + '"/>' +
+      (mood === 'joy' ? '<path d="M75 104 Q82 94 89 104 M111 104 Q118 94 125 104" ' + S + ' fill="none"/>' +
+        '<ellipse cx="70" cy="118" rx="8" ry="5" fill="#ee8f86" opacity=".55"/><ellipse cx="130" cy="118" rx="8" ry="5" fill="#ee8f86" opacity=".55"/>' :
+        '<circle cx="82" cy="102" r="5" fill="' + INK + '"/><circle cx="118" cy="102" r="5" fill="' + INK + '"/>') +
       '<path d="M100 108 Q96 118 102 120" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
       mouth(mood, 100, 128) +
       (mood === 'worried' ? '<path d="M150 70 q6 10 0 14 q-6 -4 0 -14z" fill="#7cc4ff" stroke="' + INK + '" stroke-width="2"/>' : '') +
