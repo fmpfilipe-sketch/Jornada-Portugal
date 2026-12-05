@@ -110,7 +110,7 @@ function skeleton(dims) {
   J.spine = new THREE.Group(); J.hips.add(J.spine);
   J.chest = new THREE.Group(); J.chest.position.y = dims.chestY; J.spine.add(J.chest);
   J.neck = new THREE.Group(); J.neck.position.y = dims.neckY; J.chest.add(J.neck);
-  J.head = new THREE.Group(); J.head.position.y = 0.05; J.neck.add(J.head);
+  J.head = new THREE.Group(); J.head.position.y = 0.05 + (dims.headLift || 0); J.neck.add(J.head);
   for (const s of [1, -1]) {
     const k = s > 0 ? 'L' : 'R';
     const sh = new THREE.Group(); sh.position.set(s * dims.shX, dims.shY, 0); J.chest.add(sh);
@@ -146,7 +146,7 @@ function face(J, o) {
   J.head.add(part(sph(0.058), o.skin, { pos: [R * 0.98, o.headCY - 0.01, 0], scale: [0.45, 1, 0.8] }));
   J.head.add(part(sph(0.058), o.skin, { pos: [-R * 0.98, o.headCY - 0.01, 0], scale: [0.45, 1, 0.8] }));
   // pescoço
-  J.neck.add(part(cap(0.062, 0.08), o.skin, { pos: [0, 0.03, 0] }));
+  J.neck.add(part(cap(o.neckR || 0.062, o.neckLen || 0.08), o.skin, { pos: [0, o.neckY || 0.03, 0] }));
 
   const F = { eyes: [], brows: [] };
   for (const s of [1, -1]) {
@@ -154,7 +154,8 @@ function face(J, o) {
     const g = new THREE.Group(); a.add(g);
     g.add(part(sph(0.074, 24, 18), '#ffffff', { scale: [1, 1.14, 0.42], ow: 0.012, key: 'eyewhite' }));
     const ir = new THREE.Group(); ir.position.z = 0.032; g.add(ir);
-    ir.add(disk(0.054, o.iris, 0));
+    if (o.irisRing) { ir.add(disk(0.054, o.irisRing, 0)); ir.add(disk(0.045, o.iris, 0.0005)); }
+    else ir.add(disk(0.054, o.iris, 0));
     ir.add(disk(0.03, '#140b06', 0.001));
     ir.add(disk(0.016, '#ffffff', 0.002, [0.019, 0.023]));
     ir.add(disk(0.008, '#ffffff', 0.002, [-0.016, -0.018]));
@@ -274,7 +275,7 @@ export function buildMateo() {
 
 /* ---------- INÊS ---------- */
 export function buildInes() {
-  const D = { hipY: 0.84, chestY: 0.21, neckY: 0.26, shX: 0.225, shY: 0.19, upper: 0.26, fore: 0.23, legX: 0.092, thigh: 0.37, shin: 0.355 };
+  const D = { headLift: 0.12, hipY: 0.84, chestY: 0.21, neckY: 0.26, shX: 0.225, shY: 0.19, upper: 0.26, fore: 0.23, legX: 0.092, thigh: 0.37, shin: 0.355 };
   const { root, J } = skeleton(D);
   const skin = '#e2ab83', sweater = '#f0e6d4', pants = '#243559', shoes = '#f6f3ec', hair = '#3b2417', gold = '#d9a93f';
   const rib = ribTexture(sweater);
@@ -289,8 +290,8 @@ export function buildInes() {
     shoe(J['an' + k], shoes, '#ffffff');
   }
   // camisola de malha
-  J.spine.add(part(cap(0.175, 0.2), sweater, { pos: [0, 0.25, 0], scale: [1.12, 1, 0.75], mat: toon('#ffffff', 'rib', { map: rib }) }));
-  J.spine.add(part(new THREE.TorusGeometry(0.075, 0.018, 10, 28), sweater, { pos: [0, 0.47, 0.01], rot: [Math.PI / 2 - 0.25, 0, 0] }));
+  J.spine.add(part(cap(0.175, 0.17), sweater, { pos: [0, 0.23, 0], scale: [1.12, 1, 0.75], mat: toon('#ffffff', 'rib', { map: rib }) }));
+  J.spine.add(part(new THREE.TorusGeometry(0.095, 0.02, 10, 32), sweater, { pos: [0, 0.46, 0.005], rot: [Math.PI / 2 - 0.2, 0, 0] }));
   // cinto
   J.spine.add(part(new THREE.CylinderGeometry(0.178, 0.178, 0.045, 36), '#6d3f22', { pos: [0, 0.035, 0], scale: [1.12, 1, 0.76] }));
   const buckle = new THREE.Group(); buckle.position.set(0, 0.035, 0.137); J.spine.add(buckle);
@@ -308,12 +309,12 @@ export function buildInes() {
     J['el' + k].add(part(cap(0.042, 0.15), skin, { pos: [0, -0.14, 0] }));
     hand(J['wr' + k], skin, s);
   }
-  const F = face(J, { R: 0.285, headCY: 0.23, skin, iris: '#3d2312', browR: 0.017, browColor: '#2c1a10', lashes: true });
+  const F = face(J, { R: 0.285, headCY: 0.23, skin, iris: '#5f97c9', irisRing: '#2a5683', browR: 0.017, browColor: '#2c1a10', lashes: true, neckR: 0.079, neckLen: 0.14, neckY: 0.09 });
 
   // cabelo ondulado pelos ombros, risca ao lado
   const C = new THREE.Vector3(0, 0.23, 0), R = 0.285;
   J.head.add(part(new THREE.SphereGeometry(R * 1.045, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), hair, { pos: [0, 0.23, 0], rot: [-0.55, 0, 0.1] }));
-  J.head.add(part(sph(R * 1.0), hair, { pos: [0, 0.15, -0.09], scale: [1.1, 1.2, 0.86] }));
+  J.head.add(part(sph(R * 1.0), hair, { pos: [0, 0.2, -0.12], scale: [1.1, 1.1, 0.8] }));
   // madeixa da risca, caída para o lado
   J.head.add(part(new THREE.TorusGeometry(0.15, 0.06, 12, 24, Math.PI * 0.9), hair, { pos: [0.02, 0.36, 0.13], rot: [-0.55, 0.15, 0.25], scale: [1.25, 1, 0.8] }));
   for (const s of [1, -1]) {
