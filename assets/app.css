@@ -45,7 +45,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--body); -w
 /* ================= PALCO ================= */
 body.stage-page { overflow: hidden; height: 100vh; background: #1f1a14; }
 .stage-wrap { position: fixed; inset: 0; display: grid; place-items: center; }
-.stage { width: 1600px; height: 900px; position: relative; transform-origin: center center; overflow: hidden; border: 6px solid var(--ink); }
+.stage { width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; margin: -450px 0 0 -800px; transform-origin: center center; overflow: hidden; border: 6px solid var(--ink); }
 .stage-inner { position: absolute; inset: 0 0 82px 0; padding: 44px 56px 20px; }
 .stage .subtitle { position: absolute; left: 0; right: 0; bottom: 0; height: 82px; display: flex; align-items: center; gap: 16px; padding: 0 40px; background: #fffaf0; border-top: 4px solid var(--ink); font-family: var(--hand); font-size: 27px; line-height: 1.15; }
 .flag-es { flex: none; font-family: var(--head); font-size: 15px; background: var(--red); color: #ffd100; padding: 4px 8px; border-radius: 3px; }
