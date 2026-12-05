@@ -242,12 +242,13 @@ canvas.stage3d { position: fixed; inset: 0; width: 100%; height: 100%; pointer-e
 .ph-voice.on { background: #f6c945; }
 
 /* páginas de abertura de ronda («Nuevo Escenario») */
-.round-bg { position: absolute; inset: 0; background-color: #d6e6f2; background-image: repeating-linear-gradient(135deg, rgba(29,78,137,.07) 0 16px, transparent 16px 32px), radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.55), transparent 65%); }
+.round-bg { position: absolute; inset: 0; background-color: #d6e6f2; background-image: radial-gradient(rgba(29,78,137,.16) 1.6px, transparent 2.2px), radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.55), transparent 65%); background-size: 24px 24px, 100% 100%; }
 .round-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rb-num { font-family: var(--head); font-size: 760px; fill: rgba(29,78,137,.10); }
 .rb-route { fill: none; stroke: rgba(29,78,137,.35); stroke-width: 6; stroke-dasharray: 18 16; stroke-linecap: round; }
 .rb-dot { fill: #fff; stroke: var(--blue); stroke-width: 5; }
 .rb-band { fill: var(--blue); }
 .round.round-new { background: var(--blue); box-shadow: 4px 4px 0 var(--ink); }
-.ph-newround { margin: -6px -6px 14px; padding: 14px 12px 6px; border: 3px solid var(--blue); border-radius: 6px; background-color: #d6e6f2; background-image: repeating-linear-gradient(135deg, rgba(29,78,137,.08) 0 10px, transparent 10px 20px); }
+.ph-newround { margin: -6px -6px 14px; padding: 14px 12px 6px; border: 3px solid var(--blue); border-radius: 6px; background-color: #d6e6f2; background-image: radial-gradient(rgba(29,78,137,.18) 1.2px, transparent 1.8px); background-size: 14px 14px; }
 .ph-round.round-new { background: var(--blue); }
+.round-bg ~ .stage-inner .bubble.b-ia, .ph-newround ~ .c-ia .bubble.b-ia { background: #fff1b8; }
